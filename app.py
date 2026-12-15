@@ -6,16 +6,106 @@ PAGE = b"""<!doctype html>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Three Time Zones</title>
+    <style>
+        :root { color-scheme: dark; --gold: #dfbd86; --rule: #dfbd8638; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100svh;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(ellipse at top, #242426, #111215 60%, #090a0c);
+            color: #f8f3e9;
+            text-align: center;
+            font-family: Georgia, "Times New Roman", serif;
+        }
+        main { width: min(94vw, 1240px); padding: clamp(32px, 6vh, 84px) 0; }
+        .crest, figcaption {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            color: var(--gold);
+        }
+        .crest::before, .crest::after {
+            content: "";
+            width: 86px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold));
+        }
+        .crest::after { transform: rotate(180deg); }
+        h1 { margin: 14px 0 .75em; font: 400 clamp(36px, 5vw, 76px)/1.1 Georgia, serif; }
+        em { color: var(--gold); }
+        .collection { display: grid; grid-template-columns: repeat(3, 1fr); }
+        figure { margin: 0; padding: 6px 0; }
+        figure + figure { border-left: 1px solid var(--rule); }
+        h2, .brand {
+            margin: 0;
+            font: 500 12px/1.5 Arial, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: .24em;
+            color: var(--gold);
+        }
+        figure svg {
+            display: block;
+            width: min(84%, 334px);
+            height: auto;
+            margin: 22px auto;
+            filter: drop-shadow(0 14px 12px #000a);
+        }
+        .digital {
+            font: 400 clamp(24px, 2.5vw, 34px)/1.25 Arial, sans-serif;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .025em;
+        }
+        .suffix { font-size: 14px; color: #d1c8bb; letter-spacing: .06em; }
+        figcaption { flex-direction: column; gap: 6px; color: #eee6da; font-size: 23px; }
+        figcaption::before {
+            content: "";
+            width: 44px;
+            height: 1px;
+            background: var(--rule);
+            margin: 20px 0 13px;
+        }
+        .brand { font-size: 10px; letter-spacing: .19em; }
+        @media (max-width: 760px) {
+            .collection { grid-template-columns: 1fr; }
+            figure + figure { margin-top: 32px; padding-top: 36px; border: 0; border-top: 1px solid var(--rule); }
+            figure svg { margin: 14px auto; }
+            .digital { font-size: 30px; }
+        }
+    </style>
 </head>
 <body>
-    <h1>Three Time Zones</h1>
-    <h2>Current time</h2>
-    <svg width="300" height="350" viewBox="-150 -145 300 350" role="img"
-         data-zone="America/Los_Angeles" id="oak"></svg>
-    <svg width="300" height="350" viewBox="-150 -145 300 350" role="img"
-         data-zone="America/Denver" id="sub"></svg>
-    <svg width="300" height="350" viewBox="-150 -145 300 350" role="img"
-         data-zone="America/New_York" id="terra"></svg>
+    <main>
+        <div class="crest" aria-hidden="true">
+            <svg width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 23L3 7L15 16L22 3L29 16L41 7L35 23ZM10 27H34"/>
+                <path d="M22 13L25 17L22 21L19 17Z" fill="currentColor"/>
+            </svg>
+        </div>
+        <h1>Three <em>Time</em> Zones</h1>
+        <div class="collection">
+            <figure>
+                <h2></h2>
+                <svg viewBox="-150 -145 300 290" role="img" data-zone="America/Los_Angeles" id="oak"></svg>
+                <div class="digital"><span></span> <span class="suffix"></span></div>
+                <figcaption><span class="brand"></span><span class="model"></span></figcaption>
+            </figure>
+            <figure>
+                <h2></h2>
+                <svg viewBox="-150 -145 300 290" role="img" data-zone="America/Denver" id="sub"></svg>
+                <div class="digital"><span></span> <span class="suffix"></span></div>
+                <figcaption><span class="brand"></span><span class="model"></span></figcaption>
+            </figure>
+            <figure>
+                <h2></h2>
+                <svg viewBox="-150 -145 300 290" role="img" data-zone="America/New_York" id="terra"></svg>
+                <div class="digital"><span></span> <span class="suffix"></span></div>
+                <figcaption><span class="brand"></span><span class="model"></span></figcaption>
+            </figure>
+        </div>
+    </main>
     <script>
         const models = {
             oak: ["Pacific", "Audemars Piguet", "Royal Oak", "#497aa8", "#071931"],
@@ -105,9 +195,6 @@ PAGE = b"""<!doctype html>
                         </g>
                         <circle r="5" fill="${metal}"/>
                     </g>
-                    <text y="157" font-size="17" font-weight="bold">${zone} Time</text>
-                    <text class="digital" y="178" font-size="16"></text>
-                    <text y="197" font-size="13">${brand} ${name}</text>
                 </g>`;
 
             const formatter = new Intl.DateTimeFormat("en-US", {
@@ -115,7 +202,12 @@ PAGE = b"""<!doctype html>
                 second: "2-digit", timeZoneName: "short"
             });
             const hands = ["hour", "minute", "second"].map(key => svg.querySelector("." + key));
-            const digital = svg.querySelector(".digital");
+            const figure = svg.closest("figure");
+            figure.querySelector("h2").textContent = zone + " Time";
+            figure.querySelector(".brand").textContent = brand;
+            figure.querySelector(".model").textContent = name;
+            const digital = figure.querySelector(".digital span");
+            const suffix = figure.querySelector(".suffix");
             let lastSecond;
             return (now, angle) => {
                 hands[2].setAttribute("transform", `rotate(${angle})`);
@@ -130,8 +222,9 @@ PAGE = b"""<!doctype html>
                 const hours = value("hour") % 12 + minutes / 60;
                 [hours * 30, minutes * 6].forEach((angle, i) =>
                     hands[i].setAttribute("transform", `rotate(${angle})`));
-                digital.textContent = parts.map(part => part.value).join("");
-                svg.setAttribute("aria-label", `${brand} ${name}, ${zone} Time, ${digital.textContent}`);
+                digital.textContent = parts.slice(0, 5).map(part => part.value).join("");
+                suffix.textContent = parts.slice(5).map(part => part.value).join("").trim();
+                svg.setAttribute("aria-label", `${brand} ${name}, ${zone} Time, ${digital.textContent} ${suffix.textContent}`);
             };
         }
 
