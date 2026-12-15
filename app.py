@@ -8,11 +8,40 @@ PAGE = b"""<!doctype html>
 </head>
 <body>
     <h1>My Links</h1>
+    <h2>Current time</h2>
+    <ul>
+        <li>Pacific: <span data-zone="America/Los_Angeles"></span></li>
+        <li>Mountain: <span data-zone="America/Denver"></span></li>
+        <li>Eastern: <span data-zone="America/New_York"></span></li>
+    </ul>
+    <h2>Links</h2>
     <ul>
         <li><a href="https://github.com/">GitHub</a></li>
         <li><a href="https://www.python.org/">Python</a></li>
         <li><a href="https://www.wikipedia.org/">Wikipedia</a></li>
     </ul>
+    <script>
+        const clocks = Array.from(document.querySelectorAll("[data-zone]"), element => ({
+            element,
+            formatter: new Intl.DateTimeFormat("en-US", {
+                timeZone: element.dataset.zone,
+                hour: "numeric",
+                minute: "2-digit",
+                second: "2-digit",
+                timeZoneName: "short"
+            })
+        }));
+
+        function updateClocks() {
+            const now = new Date();
+            for (const { element, formatter } of clocks) {
+                element.textContent = formatter.format(now);
+            }
+        }
+
+        updateClocks();
+        setInterval(updateClocks, 1000);
+    </script>
 </body>
 </html>
 """
