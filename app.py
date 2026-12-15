@@ -4,16 +4,18 @@ PAGE = b"""<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My Links</title>
 </head>
 <body>
     <h1>My Links</h1>
     <h2>Current time</h2>
-    <ul>
-        <li>Pacific: <span data-zone="America/Los_Angeles"></span></li>
-        <li>Mountain: <span data-zone="America/Denver"></span></li>
-        <li>Eastern: <span data-zone="America/New_York"></span></li>
-    </ul>
+    <svg width="300" height="350" viewBox="-150 -145 300 350" role="img"
+         data-zone="America/Los_Angeles" id="oak"></svg>
+    <svg width="300" height="350" viewBox="-150 -145 300 350" role="img"
+         data-zone="America/Denver" id="sub"></svg>
+    <svg width="300" height="350" viewBox="-150 -145 300 350" role="img"
+         data-zone="America/New_York" id="terra"></svg>
     <h2>Links</h2>
     <ul>
         <li><a href="https://github.com/">GitHub</a></li>
@@ -21,24 +23,123 @@ PAGE = b"""<!doctype html>
         <li><a href="https://www.wikipedia.org/">Wikipedia</a></li>
     </ul>
     <script>
-        const clocks = Array.from(document.querySelectorAll("[data-zone]"), element => ({
-            element,
-            formatter: new Intl.DateTimeFormat("en-US", {
-                timeZone: element.dataset.zone,
-                hour: "numeric",
-                minute: "2-digit",
-                second: "2-digit",
-                timeZoneName: "short"
-            })
-        }));
+        const models = {
+            oak: ["Pacific", "Audemars Piguet", "Royal Oak", "#497aa8", "#071931"],
+            sub: ["Mountain", "Rolex", "Submariner", "#30363a", "#040607"],
+            terra: ["Eastern", "Omega", "Aqua Terra", "#6baba4", "#073937"]
+        };
 
-        function updateClocks() {
-            const now = new Date();
-            for (const { element, formatter } of clocks) {
-                element.textContent = formatter.format(now);
-            }
+        function ring(count, mark) {
+            return Array.from({length: count}, (_, i) =>
+                `<g transform="rotate(${360 * i / count})">${mark(i)}</g>`
+            ).join("");
         }
 
+        function drawWatch(svg) {
+            const id = svg.id;
+            const [zone, brand, name, light, dark] = models[id];
+            const oak = id === "oak";
+            const sub = id === "sub";
+            const metal = `url(#${id}-steel)`;
+            const lume = "#f7f7e7";
+            const radius = sub ? 92 : 105;
+            const accent = id === "terra" ? "#ff9945" : "#e5edf3";
+            const screw = `<circle cy="-118" r="5" fill="${metal}" stroke="#333"/>
+                <path d="M-4 -118h8" stroke="#303438"/>`;
+            const bezel = oak ? `
+                <path d="M-51 -129H51L129 -51V51L51 129H-51L-129 51V-51Z"
+                    fill="${metal}" stroke="#545b62" stroke-width="5" stroke-linejoin="round"/>
+                ${ring(8, () => screw)}` : `
+                <circle r="132" fill="${metal}" stroke="#525962"/>
+                <circle r="124" fill="${sub ? '#101416' : metal}" stroke="#555"/>
+                ${sub ? ring(60, i => {
+                    if (!i) return '<path d="M-9 -121H9L0 -104Z" fill="white"/><circle cy="-115" r="4" fill="#d6dfca" stroke="#777"/>';
+                    if (i % 10 === 0) return `<text y="-106" font-size="17" fill="white">${i}</text>`;
+                    return i < 15 || i % 5 === 0
+                        ? `<path d="M0 -120v${i % 5 ? 6 : 13}" stroke="white" stroke-width="2"/>` : "";
+                }) : '<circle r="115" fill="none" stroke="#686e73" stroke-width="2"/>'}`;
+
+            function marker(i) {
+                if (sub) {
+                    if (!i) return '<path d="M-9 -83H9L0 -63Z"/>';
+                    if (i % 3) return '<circle cy="-75" r="6"/>';
+                    return '<rect x="-4" y="-83" width="8" height="16"/>';
+                }
+                if (!oak) return '<path d="M-5 -96H5L0 -71Z"/>';
+                return '<rect x="-3" y="-96" width="6" height="21" rx="1"/>';
+            }
+
+            svg.innerHTML = `
+                <defs>
+                    <linearGradient id="${id}-steel" x2="90%" y2="40%">
+                        ${["#656d73","#fff","#939da4","#e8ebed","#7c838b","#fff","#555e65"]
+                            .map((color,i) => `<stop offset="${i/6}" stop-color="${color}"/>`).join("")}
+                    </linearGradient>
+                    <radialGradient id="${id}-dial" cx="35%" cy="25%" r="80%">
+                        <stop stop-color="${light}"/><stop offset="1" stop-color="${dark}"/>
+                    </radialGradient>
+                    <pattern id="${id}-grain" width="7" height="7" patternUnits="userSpaceOnUse">
+                        <path d="${oak ? 'M0 7V0H7' : 'M0 0H7'}" fill="none" stroke="black" stroke-width="2"/>
+                        <path d="M0 1H7" stroke="white" stroke-width=".5"/>
+                    </pattern>
+                </defs>
+                <g text-anchor="middle" font-family="Arial, sans-serif">
+                    <rect x="125" y="-11" width="17" height="22" rx="4" fill="${metal}" stroke="#555"/>
+                    ${bezel}
+                    <circle r="${radius+3}" fill="url(#${id}-dial)" stroke="#202226" stroke-width="4"/>
+                    ${sub ? "" : `<circle r="105" fill="url(#${id}-grain)" opacity=".28"/>`}
+                    ${ring(60, i => `<path d="M0 -${radius}v5" stroke="white" stroke-width="${i%5 ? 1 : 2}"/>`)}
+                    <g fill="${lume}" stroke="${metal}" stroke-width="2">${ring(12, marker)}</g>
+                    <g fill="white" font-family="Georgia, serif">
+                        <text y="-44" font-size="16">${oak ? "AP" : sub ? "&#9819;" : "&#937;"}</text>
+                        <text y="-31" font-size="${oak ? 9 : 12}">${brand.toUpperCase()}</text>
+                        <text y="40" font-size="9" letter-spacing="1">${name.toUpperCase()}</text>
+                        <text y="51" font-size="6" letter-spacing="1">AUTOMATIC</text>
+                    </g>
+                    <g stroke="#25282c" stroke-width=".8" fill="${lume}">
+                        <g class="hour">
+                            <path d="M-5 9V-51L0 -61L5 -51V9Z" stroke="${metal}" stroke-width="3"/>
+                            ${sub ? '<circle cy="-40" r="10"/><path d="M0 -50v10l9 5m-9 -5l-9 5" stroke-width="2"/>' : ""}
+                        </g>
+                        <g class="minute">
+                            <path d="M-3 10V-80L0 -89L3 -80V10Z" stroke="${metal}" stroke-width="2"/>
+                            ${id === "terra" ? '<path d="M0 -98L-7 -80H7Z"/>' : ""}
+                        </g>
+                        <g class="second" fill="${accent}">
+                            <rect x="-1" y="-${radius-3}" width="2" height="${radius+20}"/>
+                            <circle cy="19" r="3"/>
+                        </g>
+                        <circle r="5" fill="${metal}"/>
+                    </g>
+                    <text y="157" font-size="17" font-weight="bold">${zone} Time</text>
+                    <text class="digital" y="178" font-size="16"></text>
+                    <text y="197" font-size="13">${brand} ${name}</text>
+                </g>`;
+
+            const formatter = new Intl.DateTimeFormat("en-US", {
+                timeZone: svg.dataset.zone, hour: "numeric", minute: "2-digit",
+                second: "2-digit", timeZoneName: "short"
+            });
+            const hands = ["hour", "minute", "second"].map(key => svg.querySelector("." + key));
+            const digital = svg.querySelector(".digital");
+            return now => {
+                const parts = formatter.formatToParts(now);
+                const value = key => Number(parts.find(part => part.type === key).value);
+                const seconds = value("second");
+                const minutes = value("minute") + seconds / 60;
+                const hours = value("hour") % 12 + minutes / 60;
+                [hours * 30, minutes * 6, seconds * 6].forEach((angle, i) =>
+                    hands[i].setAttribute("transform", `rotate(${angle})`));
+                digital.textContent = parts.map(part => part.value).join("");
+                svg.setAttribute("aria-label", `${brand} ${name}, ${zone} Time, ${digital.textContent}`);
+            };
+        }
+
+        const clocks = Array.from(document.querySelectorAll("svg[data-zone]"), drawWatch);
+        function updateClocks() {
+            const now = new Date();
+            clocks.forEach(update => update(now));
+        }
         updateClocks();
         setInterval(updateClocks, 1000);
     </script>
