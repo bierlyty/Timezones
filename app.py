@@ -110,7 +110,7 @@ PAGE = b"""<!doctype html>
         const models = {
             oak: ["Pacific", "Audemars Piguet", "Royal Oak", "#497aa8", "#071931"],
             sub: ["Mountain", "Rolex", "Submariner", "#30363a", "#040607"],
-            terra: ["Eastern", "Omega", "Aqua Terra", "#6baba4", "#073937"]
+            terra: ["Eastern", "Omega", "Aqua Terra", "#789673", "#123e2b"]
         };
 
         function ring(count, mark) {
