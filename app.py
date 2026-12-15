@@ -116,13 +116,19 @@ PAGE = b"""<!doctype html>
             });
             const hands = ["hour", "minute", "second"].map(key => svg.querySelector("." + key));
             const digital = svg.querySelector(".digital");
-            return now => {
+            let lastSecond;
+            return (now, angle) => {
+                hands[2].setAttribute("transform", `rotate(${angle})`);
+
+                const second = Math.floor(now.getTime() / 1000);
+                if (second === lastSecond) return;
+                lastSecond = second;
                 const parts = formatter.formatToParts(now);
                 const value = key => Number(parts.find(part => part.type === key).value);
                 const seconds = value("second");
                 const minutes = value("minute") + seconds / 60;
                 const hours = value("hour") % 12 + minutes / 60;
-                [hours * 30, minutes * 6, seconds * 6].forEach((angle, i) =>
+                [hours * 30, minutes * 6].forEach((angle, i) =>
                     hands[i].setAttribute("transform", `rotate(${angle})`));
                 digital.textContent = parts.map(part => part.value).join("");
                 svg.setAttribute("aria-label", `${brand} ${name}, ${zone} Time, ${digital.textContent}`);
@@ -132,10 +138,12 @@ PAGE = b"""<!doctype html>
         const clocks = Array.from(document.querySelectorAll("svg[data-zone]"), drawWatch);
         function updateClocks() {
             const now = new Date();
-            clocks.forEach(update => update(now));
+            // All three time zones share the same position within the minute.
+            const angle = (now.getTime() % 60000) * 360 / 60000;
+            clocks.forEach(update => update(now, angle));
+            requestAnimationFrame(updateClocks);
         }
         updateClocks();
-        setInterval(updateClocks, 1000);
     </script>
 </body>
 </html>
