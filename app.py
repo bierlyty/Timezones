@@ -5,10 +5,10 @@ PAGE = b"""<!doctype html>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My Links</title>
+    <title>Three Time Zones</title>
 </head>
 <body>
-    <h1>My Links</h1>
+    <h1>Three Time Zones</h1>
     <h2>Current time</h2>
     <svg width="300" height="350" viewBox="-150 -145 300 350" role="img"
          data-zone="America/Los_Angeles" id="oak"></svg>
@@ -16,12 +16,6 @@ PAGE = b"""<!doctype html>
          data-zone="America/Denver" id="sub"></svg>
     <svg width="300" height="350" viewBox="-150 -145 300 350" role="img"
          data-zone="America/New_York" id="terra"></svg>
-    <h2>Links</h2>
-    <ul>
-        <li><a href="https://github.com/">GitHub</a></li>
-        <li><a href="https://www.python.org/">Python</a></li>
-        <li><a href="https://www.wikipedia.org/">Wikipedia</a></li>
-    </ul>
     <script>
         const models = {
             oak: ["Pacific", "Audemars Piguet", "Royal Oak", "#497aa8", "#071931"],
